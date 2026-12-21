@@ -1,7 +1,7 @@
 services:
 
   mysql:
-    image: 'mysql:9.2.0'
+    image: 'mysql:9.7.4'
     container_name: 'mysql'
     restart: 'unless-stopped'
     ports:
@@ -15,7 +15,7 @@ services:
       test: 'mysqladmin ping -u root -p$${MYSQL_ROOT_PASSWORD}'
 
   elasticsearch:
-    image: 'docker.elastic.co/elasticsearch/elasticsearch:8.18.8'
+    image: 'docker.elastic.co/elasticsearch/elasticsearch:9.5.7'
     container_name: 'elasticsearch'
     restart: 'unless-stopped'
     ports:
