@@ -1,5 +1,8 @@
 # springboot-kafka-connect-jdbc-streams
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ivan.franchin-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ivan.franchin)
+
 The main goal of this project is to explore [`Kafka`](https://kafka.apache.org), [`Kafka Connect`](https://docs.confluent.io/platform/current/connect/index.html), and [`Kafka Streams`](https://docs.confluent.io/platform/current/streams/overview.html). The project includes: `store-api`, which inserts/updates records in [`MySQL`](https://www.mysql.com); `Source Connectors` that monitor these records in `MySQL` and push related messages to `Kafka`; `Sink Connectors` that listen to messages from `Kafka` and insert/update documents in [`Elasticsearch`](https://www.elastic.co); and `store-streams`, which listens to messages from `Kafka`, processes them using `Kafka Streams`, and pushes new messages back to `Kafka`.
 
 ## Proof-of-Concepts & Articles
@@ -29,8 +32,8 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 ## Prerequisites
 
-- [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher;
-- A containerization tool (e.g., [`Docker`](https://www.docker.com), [`Podman`](https://podman.io), etc.)
+- [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher.
+- A containerization tool (e.g., [`Docker`](https://www.docker.com), [`Podman`](https://podman.io), etc.).
 
 ## (De)Serialization formats
 
@@ -54,7 +57,7 @@ In order to run this project, you can use [`JSON`](https://www.json.org) or [`Av
   
 ## Create Kafka Topics
 
-In order to have topics in `Kafka` with more than `1` partition, we have to create them manually and not let the connectors to create them for us. So, for it:
+In order to have topics in `Kafka` with more than `1` partition, we have to create them manually and not let the connectors create them for us. So, for it:
 
 - Open a new terminal and make sure you are in the `springboot-kafka-connect-jdbc-streams` root folder;
 
@@ -67,7 +70,7 @@ In order to have topics in `Kafka` with more than `1` partition, we have to crea
 
 ## Create connectors
 
-Connectors use `Converters` for data serialization and deserialization. If you are configuring `For JSON (de)serialization`, the converter used is `JsonConverter`. On the other hand, the converter used is `AvroConverter`.
+Connectors use `Converters` for data serialization and deserialization. If you configure `JSON` (de)serialization, the converter used is `JsonConverter`. If you configure `Avro` (de)serialization, the converter used is `AvroConverter`.
 
 > **Important**: If the `Source Connector Converter` serializes data (e.g., from `JSON` to `bytes` using `JsonConverter`), the `Sink Connector Converter` must also use `JsonConverter` to deserialize the `bytes`. Otherwise, an error will be thrown. The document [Kafka Connect Deep Dive – Converters and Serialization Explained](https://www.confluent.io/blog/kafka-connect-deep-dive-converters-serialization-explained) explains this in detail.
 
@@ -89,7 +92,7 @@ Steps to create the connectors:
     ./create-connectors-avroconverter.sh
     ```
 
-- You can check the state of the connectors and their tasks on `Kafka Connect UI` or running the following script:
+- You can check the state of the connectors and their tasks on `Kafka Connect UI` or by running the following script:
   ```bash
   ./check-connectors-state.sh
   ```
@@ -133,7 +136,7 @@ Steps to create the connectors:
 
   - Open a new terminal and inside the `springboot-kafka-connect-jdbc-streams` root folder.
 
-  - To start application, run:
+  - To start the application, run:
 
     - **For JSON (de)serialization**
       ```bash
@@ -155,7 +158,7 @@ Steps to create the connectors:
 
 - In a terminal, make sure you are inside the `springboot-kafka-connect-jdbc-streams` root folder;
 
-- Run the following script to build the application's docker image:
+- Run the following script to build the application's Docker image:
   ```bash
   ./build-docker-images.sh
   ```
@@ -182,7 +185,7 @@ Steps to create the connectors:
 
 - In a terminal, make sure you are inside the `springboot-kafka-connect-jdbc-streams` root folder;
 
-- In order to run the application's docker containers, you can pick between `JSON` or `Avro`:
+- In order to run the application's Docker containers, you can pick between `JSON` and `Avro`:
 
   - **For JSON (de)serialization**
     ```bash
@@ -280,7 +283,7 @@ Steps to create the connectors:
    }
    ```
 
-3. In order to create random orders, we can use also the `simulation`:
+3. In order to create random orders, we can also use the `simulation`:
    ```bash
    curl -i -X POST localhost:9080/api/simulation/orders \
      -H 'Content-Type: application/json' \
@@ -319,10 +322,10 @@ Steps to create the connectors:
   `Kafka Manager` can be accessed at http://localhost:9000
 
   _Configuration_
-  - First, you must create a new cluster. Click on `Cluster` (dropdown on the header) and then on `Add Cluster`;
-  - Type the name of your cluster in `Cluster Name` field, for example: `MyCluster`;
-  - Type `zookeeper:2181` in `Cluster Zookeeper Hosts` field;
-  - Enable checkbox `Poll consumer information (Not recommended for large # of consumers if ZK is used for offsets tracking on older Kafka versions)`;
+  - First, you must create a new cluster. Click on `Cluster` (dropdown in the header) and then on `Add Cluster`.
+  - Type the name of your cluster in `Cluster Name` field, for example: `MyCluster`.
+  - Type `zookeeper:2181` in `Cluster Zookeeper Hosts` field.
+  - Enable checkbox `Poll consumer information (Not recommended for large # of consumers if ZK is used for offsets tracking on older Kafka versions)`.
   - Click on `Save` button at the bottom of the page.
 
 - **Elasticsearch**
@@ -350,7 +353,7 @@ Steps to create the connectors:
 ## Shutdown
 
 - To stop applications:
-  - If they were started with `Maven`, go to the terminals where they are running and press `Ctrl+C`;
+  - If they were started with `Maven`, go to the terminals where they are running and press `Ctrl+C`.
   - If they were started as Docker containers, go to a terminal and, inside the `springboot-kafka-connect-jdbc-streams` root folder, run the script below:
     ```bash
     ./stop-apps.sh
@@ -370,3 +373,18 @@ To remove the Docker images created by this project, go to a terminal and, insid
 ## Issues
 
 - Product `price` field, [numeric.mapping doesn't work for DECIMAL fields #563](https://github.com/confluentinc/kafka-connect-jdbc/issues/563). For now, the workaround is using `String` instead of `BigDecimal` as type for this field.
+
+
+## How to optimize the GIF in the documentation folder
+
+\[**Medium**\]: [**How I Reduce GIF and Screenshot Sizes for My Technical Articles on macOS**](https://medium.com/itnext/how-i-reduce-gif-and-screenshot-sizes-for-my-technical-articles-on-macos-7fea331afc68)
+
+## Support
+
+If you find this useful, consider buying me a coffee:
+
+<a href="https://buymeacoffee.com/ivan.franchin"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
