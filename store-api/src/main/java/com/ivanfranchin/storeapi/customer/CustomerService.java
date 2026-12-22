@@ -29,13 +29,13 @@ public class CustomerService {
 
   @Transactional
   public Customer addCustomer(AddCustomerRequest addCustomerRequest) {
-    return customerRepository.save(Customer.from(addCustomerRequest));
+    return customerRepository.save(addCustomerRequest.toDomain());
   }
 
   @Transactional
   public Customer updateCustomer(Long id, UpdateCustomerRequest updateCustomerRequest) {
     Customer customer = validateAndGetCustomerById(id);
-    Customer.updateFrom(updateCustomerRequest, customer);
+    updateCustomerRequest.update(customer);
     return customerRepository.save(customer);
   }
 

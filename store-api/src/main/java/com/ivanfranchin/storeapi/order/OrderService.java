@@ -1,18 +1,16 @@
 package com.ivanfranchin.storeapi.order;
 
 import com.ivanfranchin.storeapi.customer.CustomerService;
+import com.ivanfranchin.storeapi.customer.model.Customer;
 import com.ivanfranchin.storeapi.order.dto.CreateOrderRequest;
 import com.ivanfranchin.storeapi.order.dto.UpdateOrderRequest;
 import com.ivanfranchin.storeapi.order.exception.OrderNotFoundException;
 import com.ivanfranchin.storeapi.order.model.Order;
-import com.ivanfranchin.storeapi.order.model.OrderProduct;
-import com.ivanfranchin.storeapi.order.model.OrderStatus;
-import com.ivanfranchin.storeapi.order.model.PaymentType;
 import com.ivanfranchin.storeapi.product.ProductService;
+import com.ivanfranchin.storeapi.product.model.Product;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,44 +37,19 @@ public class OrderService {
 
   @Transactional
   public Order createOrder(CreateOrderRequest createOrderRequest) {
-    Map<Long, Integer> productUnits = new LinkedHashMap<>();
-    for (CreateOrderRequest.CreateOrderProductRequest p : createOrderRequest.products()) {
-      productUnits.merge(p.id(), p.unit(), Integer::sum);
+    Customer customer = customerService.validateAndGetCustomerById(createOrderRequest.customerId());
+    Map<Long, Product> productsById = new LinkedHashMap<>();
+    for (CreateOrderRequest.CreateOrderProductRequest productRequest :
+        createOrderRequest.products()) {
+      productsById.computeIfAbsent(productRequest.id(), productService::validateAndGetProductById);
     }
-    return createOrder(
-        createOrderRequest.customerId(),
-        createOrderRequest.paymentType(),
-        createOrderRequest.status(),
-        productUnits);
-  }
-
-  @Transactional
-  public Order createOrder(
-      Long customerId,
-      PaymentType paymentType,
-      OrderStatus status,
-      Map<Long, Integer> productUnits) {
-    Order order = new Order();
-    order.setId(UUID.randomUUID().toString());
-    order.setPaymentType(paymentType);
-    order.setStatus(status);
-    order.setCustomer(customerService.validateAndGetCustomerById(customerId));
-
-    productUnits.forEach(
-        (productId, unit) -> {
-          OrderProduct orderProduct = new OrderProduct();
-          orderProduct.setOrder(order);
-          orderProduct.setProduct(productService.validateAndGetProductById(productId));
-          orderProduct.setUnit(unit);
-          order.getOrderProducts().add(orderProduct);
-        });
-    return orderRepository.save(order);
+    return orderRepository.save(createOrderRequest.toDomain(customer, productsById));
   }
 
   @Transactional
   public Order updateOrder(String id, UpdateOrderRequest updateOrderRequest) {
     Order order = validateAndGetOrderById(id);
-    Order.updateFrom(updateOrderRequest, order);
+    updateOrderRequest.update(order);
     return orderRepository.save(order);
   }
 }

@@ -29,13 +29,13 @@ public class ProductService {
 
   @Transactional
   public Product addProduct(AddProductRequest addProductRequest) {
-    return productRepository.save(Product.from(addProductRequest));
+    return productRepository.save(addProductRequest.toDomain());
   }
 
   @Transactional
   public Product updateProduct(Long id, UpdateProductRequest updateProductRequest) {
     Product product = validateAndGetProductById(id);
-    Product.updateFrom(updateProductRequest, product);
+    updateProductRequest.update(product);
     return productRepository.save(product);
   }
 

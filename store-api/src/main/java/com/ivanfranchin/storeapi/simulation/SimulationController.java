@@ -3,6 +3,7 @@ package com.ivanfranchin.storeapi.simulation;
 import com.ivanfranchin.storeapi.customer.CustomerService;
 import com.ivanfranchin.storeapi.customer.model.Customer;
 import com.ivanfranchin.storeapi.order.OrderService;
+import com.ivanfranchin.storeapi.order.dto.CreateOrderRequest;
 import com.ivanfranchin.storeapi.order.model.Order;
 import com.ivanfranchin.storeapi.order.model.OrderStatus;
 import com.ivanfranchin.storeapi.order.model.PaymentType;
@@ -11,9 +12,7 @@ import com.ivanfranchin.storeapi.product.model.Product;
 import com.ivanfranchin.storeapi.simulation.dto.RandomOrdersRequest;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,15 +63,17 @@ public class SimulationController {
       OrderStatus status = orderStatuses[random.nextInt(orderStatuses.length)];
       Customer customer = customers.get(random.nextInt(customers.size()));
 
-      Map<Long, Integer> productUnits = new LinkedHashMap<>();
+      List<CreateOrderRequest.CreateOrderProductRequest> orderProducts = new ArrayList<>();
       int numProducts = random.nextInt(3) + 1;
       for (int j = 0; j < numProducts; j++) {
         Product product = products.get(random.nextInt(products.size()));
         int unit = random.nextInt(3) + 1;
-        productUnits.merge(product.getId(), unit, Integer::sum);
+        orderProducts.add(new CreateOrderRequest.CreateOrderProductRequest(product.getId(), unit));
       }
 
-      Order order = orderService.createOrder(customer.getId(), paymentType, status, productUnits);
+      CreateOrderRequest createOrderRequest =
+          new CreateOrderRequest(customer.getId(), paymentType, status, orderProducts);
+      Order order = orderService.createOrder(createOrderRequest);
       orderIds.add(order.getId());
       log.info("Order created: {}", order);
 
