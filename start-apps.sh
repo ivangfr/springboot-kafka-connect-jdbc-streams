@@ -15,7 +15,7 @@ wait_for_container_log "store-api" "Started"
 echo
 echo "Starting store-streams ..."
 docker run -d --rm --name store-streams -p 9081:8080 \
-  -e SPRING_PROFILES_ACTIVE=${1:-default} \
+  -e SPRING_PROFILES_ACTIVE="${1:-default}" \
   -e KAFKA_HOST=kafka -e KAFKA_PORT=9092 \
   -e SCHEMA_REGISTRY_HOST=schema-registry \
   --network springboot-kafka-connect-jdbc-streams_default \
@@ -29,7 +29,7 @@ wait_for_container_log "store-streams" "Started"
 # ---
 
 #docker run -d --rm --name store-streams-2 -p 9082:8080 \
-#  -e SPRING_PROFILES_ACTIVE=${1:-default} \
+#  -e SPRING_PROFILES_ACTIVE="${1:-default}" \
 #  -e KAFKA_HOST=kafka -e KAFKA_PORT=9092 \
 #  -e SCHEMA_REGISTRY_HOST=schema-registry \
 #  --network springboot-kafka-connect-jdbc-streams_default \

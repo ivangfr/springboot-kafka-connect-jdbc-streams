@@ -196,14 +196,14 @@ Steps to create the connectors:
     ./start-apps.sh avro
     ```
 
-## Application's URL
+## Application URLs
 
 | Application   | URL                                   |
 |---------------|---------------------------------------|
 | store-api     | http://localhost:9080/swagger-ui.html |
 | store-streams | http://localhost:9081/actuator/health |
 
-## Testing
+## End-to-End Demo
 
 1. Let's simulate an order creation. In this example, customer with id `1`
    ```json
@@ -360,7 +360,7 @@ Steps to create the connectors:
     ```
 - To stop and remove compose containers, network and volumes, go to a terminal and, inside the `springboot-kafka-connect-jdbc-streams` root folder, run the following command:
   ```bash
-  docker compose down -v
+  docker compose -f compose.yaml down -v
   ```
 
 ## Cleanup
@@ -369,6 +369,25 @@ To remove the Docker images created by this project, go to a terminal and, insid
 ```bash
 ./remove-docker-images.sh
 ```
+
+## Running Tests
+
+In a terminal, make sure you are inside the `springboot-kafka-connect-jdbc-streams` root folder:
+
+- **store-api**
+  ```bash
+  ./mvnw clean test --projects store-api
+  ```
+
+- **store-streams**
+  ```bash
+  ./mvnw clean test --projects store-streams
+  ```
+
+- Alternatively, to run all tests at once:
+  ```bash
+  ./mvnw clean test
+  ```
 
 ## Issues
 
