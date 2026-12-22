@@ -4,6 +4,7 @@ import com.ivanfranchin.storeapi.customer.dto.AddCustomerRequest;
 import com.ivanfranchin.storeapi.customer.dto.CustomerResponse;
 import com.ivanfranchin.storeapi.customer.dto.UpdateCustomerRequest;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,42 +17,38 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
 
-    private final CustomerService customerService;
+  private final CustomerService customerService;
 
-    @GetMapping
-    public List<CustomerResponse> getAllCustomers() {
-        return customerService.getAllCustomers()
-                .stream()
-                .map(CustomerResponse::from)
-                .toList();
-    }
+  @GetMapping
+  public List<CustomerResponse> getAllCustomers() {
+    return customerService.getAllCustomers().stream().map(CustomerResponse::from).toList();
+  }
 
-    @GetMapping("/{id}")
-    public CustomerResponse getCustomer(@PathVariable Long id) {
-        return CustomerResponse.from(customerService.validateAndGetCustomerById(id));
-    }
+  @GetMapping("/{id}")
+  public CustomerResponse getCustomer(@PathVariable Long id) {
+    return CustomerResponse.from(customerService.validateAndGetCustomerById(id));
+  }
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping
-    public CustomerResponse addCustomer(@Valid @RequestBody AddCustomerRequest addCustomerRequest) {
-        return CustomerResponse.from(customerService.addCustomer(addCustomerRequest));
-    }
+  @ResponseStatus(HttpStatus.CREATED)
+  @PostMapping
+  public CustomerResponse addCustomer(@Valid @RequestBody AddCustomerRequest addCustomerRequest) {
+    return CustomerResponse.from(customerService.addCustomer(addCustomerRequest));
+  }
 
-    @PatchMapping("/{id}")
-    public CustomerResponse updateCustomer(@PathVariable Long id, @Valid @RequestBody UpdateCustomerRequest updateCustomerRequest) {
-        return CustomerResponse.from(customerService.updateCustomer(id, updateCustomerRequest));
-    }
+  @PatchMapping("/{id}")
+  public CustomerResponse updateCustomer(
+      @PathVariable Long id, @Valid @RequestBody UpdateCustomerRequest updateCustomerRequest) {
+    return CustomerResponse.from(customerService.updateCustomer(id, updateCustomerRequest));
+  }
 
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @DeleteMapping("/{id}")
-    public void deleteCustomer(@PathVariable Long id) {
-        customerService.deleteCustomer(id);
-    }
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @DeleteMapping("/{id}")
+  public void deleteCustomer(@PathVariable Long id) {
+    customerService.deleteCustomer(id);
+  }
 }
