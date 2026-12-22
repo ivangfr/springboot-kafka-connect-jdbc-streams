@@ -23,8 +23,6 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 - ### store-api
 
   Monolithic [`Spring Boot`](https://docs.spring.io/spring-boot/index.html) application that exposes a REST API to manage `Customers`, `Products` and `Orders`. The data is stored in `MySQL`.
-  
-  ![store-api-swagger](documentation/store-api-swagger.jpeg)
 
 - ### store-streams
 
@@ -110,7 +108,7 @@ Steps to create the connectors:
 
 - On `Kafka Connect UI` (http://localhost:8086), you should see:
 
-  ![kafka-connect-ui](documentation/kafka-connect-ui.jpeg)
+  ![kafka-connect-ui](documentation/kafka-connect-ui.png)
 
 - If there is any problem, you can check `kafka-connect` container logs:
   ```bash
