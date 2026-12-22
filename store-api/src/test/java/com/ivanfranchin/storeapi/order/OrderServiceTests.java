@@ -113,7 +113,7 @@ class OrderServiceTests {
   @Test
   void testUpdateOrderUpdatesStatusAndPaymentTypeThenSavesOrder() {
     Order order = order("order-1", PaymentType.BITCOIN, OrderStatus.OPEN);
-    given(orderRepository.findWithDetailsById("order-1")).willReturn(Optional.of(order));
+    given(orderRepository.findById("order-1")).willReturn(Optional.of(order));
     given(orderRepository.save(order)).willReturn(order);
 
     Order updated =
@@ -127,7 +127,7 @@ class OrderServiceTests {
 
   @Test
   void testUpdateOrderThrowsNotFoundWhenMissing() {
-    given(orderRepository.findWithDetailsById("missing")).willReturn(Optional.empty());
+    given(orderRepository.findById("missing")).willReturn(Optional.empty());
 
     assertThatThrownBy(
             () ->

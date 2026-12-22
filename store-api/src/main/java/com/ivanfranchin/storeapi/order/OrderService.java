@@ -25,14 +25,12 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public List<Order> getAllOrders() {
-    return orderRepository.findAllWithDetails();
+    return orderRepository.findAll();
   }
 
   @Transactional(readOnly = true)
   public Order validateAndGetOrderById(String id) {
-    return orderRepository
-        .findWithDetailsById(id)
-        .orElseThrow(() -> new OrderNotFoundException(id));
+    return orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
   }
 
   @Transactional
