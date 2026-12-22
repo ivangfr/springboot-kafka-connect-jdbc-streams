@@ -1,17 +1,15 @@
 package com.ivanfranchin.storeapi.runner;
 
-import com.ivanfranchin.storeapi.customer.model.Customer;
-import com.ivanfranchin.storeapi.product.model.Product;
 import com.ivanfranchin.storeapi.customer.CustomerService;
+import com.ivanfranchin.storeapi.customer.model.Customer;
 import com.ivanfranchin.storeapi.product.ProductService;
+import com.ivanfranchin.storeapi.product.model.Product;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
@@ -54,11 +52,11 @@ public class LoadSamples implements CommandLineRunner {
 
             if (loadProductsEnabled) {
                 if (productService.getAllProducts().isEmpty()) {
-                    products.forEach(productsRecord -> {
-                        String[] productArr = productsRecord.split(";");
+                    products.forEach(productRecord -> {
+                        String[] productArr = productRecord.split(";");
                         Product product = new Product();
                         product.setName(productArr[0]);
-                        product.setPrice(new BigDecimal(productArr[1]).toString());
+                        product.setPrice(productArr[1]);
                         productService.saveProduct(product);
                         log.info("Product created: {}", product);
                     });
@@ -70,7 +68,7 @@ public class LoadSamples implements CommandLineRunner {
         }
     }
 
-    private static final List<String> customers = Arrays.asList(
+    private static final List<String> customers = List.of(
             "John Gates;john.gates@test.com;street 1;112233",
             "Mark Bacon;mark.bacon@test.com;street 2;112244",
             "Alex Stone;alex.stone@test.com;street 3;112255",
@@ -86,7 +84,7 @@ public class LoadSamples implements CommandLineRunner {
             "Kyo Lo;kyo.lo@test.com;street 13;113355",
             "David Cube;david.cube@test.com;street 14;113366");
 
-    private static final List<String> products = Arrays.asList(
+    private static final List<String> products = List.of(
             "iPhone Xr;900", "iPhone Xs;1100", "iPhone X;1000", "iPhone 8;700", "iPhone 7;600", "iPhone SE;500",
             "iPad Pro;800", "iPad Air 2;700", "iPad Mini 4;600",
             "MacBook Pro;2500", "MacBook Air;2000", "Mac Mini;1000", "iMac;1500", "iMac Pro;2000",

@@ -3,7 +3,6 @@ package com.ivanfranchin.storeapi.order;
 import com.ivanfranchin.storeapi.order.dto.CreateOrderRequest;
 import com.ivanfranchin.storeapi.order.dto.OrderResponse;
 import com.ivanfranchin.storeapi.order.dto.UpdateOrderRequest;
-import com.ivanfranchin.storeapi.order.model.Order;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,23 +35,17 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public OrderResponse getOrder(@PathVariable UUID id) {
-        Order order = orderService.validateAndGetOrderById(id.toString());
-        return OrderResponse.from(order);
+        return OrderResponse.from(orderService.validateAndGetOrderById(id.toString()));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     public OrderResponse createOrder(@Valid @RequestBody CreateOrderRequest createOrderRequest) {
-        Order order = orderService.createOrderFrom(createOrderRequest);
-        order = orderService.saveOrder(order);
-        return OrderResponse.from(order);
+        return OrderResponse.from(orderService.createOrder(createOrderRequest));
     }
 
     @PatchMapping("/{id}")
     public OrderResponse updateOrder(@PathVariable UUID id, @Valid @RequestBody UpdateOrderRequest updateOrderRequest) {
-        Order order = orderService.validateAndGetOrderById(id.toString());
-        Order.updateFrom(updateOrderRequest, order);
-        order = orderService.saveOrder(order);
-        return OrderResponse.from(order);
+        return OrderResponse.from(orderService.updateOrder(id.toString(), updateOrderRequest));
     }
 }

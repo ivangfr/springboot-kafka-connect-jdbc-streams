@@ -11,24 +11,32 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
+@ToString(exclude = {"order", "product"})
 @Entity
 @Table(name = "orders_products")
 @IdClass(OrderProductPk.class)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class OrderProduct {
 
     @Id
     @ManyToOne
     @JoinColumn(name = "order_id", nullable = false, foreignKey = @ForeignKey(name = "FK_ORDER"))
+    @EqualsAndHashCode.Include
     private Order order;
 
     @Id
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false, foreignKey = @ForeignKey(name = "FK_PRODUCT"))
+    @EqualsAndHashCode.Include
     private Product product;
 
     @Column(nullable = false)

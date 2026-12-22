@@ -1,6 +1,5 @@
 package com.ivanfranchin.storeapi.product;
 
-import com.ivanfranchin.storeapi.product.model.Product;
 import com.ivanfranchin.storeapi.product.dto.AddProductRequest;
 import com.ivanfranchin.storeapi.product.dto.ProductResponse;
 import com.ivanfranchin.storeapi.product.dto.UpdateProductRequest;
@@ -36,30 +35,23 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ProductResponse getProduct(@PathVariable Long id) {
-        Product product = productService.validateAndGetProductById(id);
-        return ProductResponse.from(product);
+        return ProductResponse.from(productService.validateAndGetProductById(id));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     public ProductResponse addProduct(@Valid @RequestBody AddProductRequest addProductRequest) {
-        Product product = Product.from(addProductRequest);
-        product = productService.saveProduct(product);
-        return ProductResponse.from(product);
+        return ProductResponse.from(productService.addProduct(addProductRequest));
     }
 
     @PatchMapping("/{id}")
     public ProductResponse updateProduct(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest updateProductRequest) {
-        Product product = productService.validateAndGetProductById(id);
-        Product.updateFrom(updateProductRequest, product);
-        product = productService.saveProduct(product);
-        return ProductResponse.from(product);
+        return ProductResponse.from(productService.updateProduct(id, updateProductRequest));
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
-    public ProductResponse deleteProduct(@PathVariable Long id) {
-        Product product = productService.validateAndGetProductById(id);
-        productService.deleteProduct(product);
-        return ProductResponse.from(product);
+    public void deleteProduct(@PathVariable Long id) {
+        productService.deleteProduct(id);
     }
 }

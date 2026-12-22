@@ -1,6 +1,5 @@
 package com.ivanfranchin.storeapi.config;
 
-import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import org.springdoc.core.models.GroupedOpenApi;
@@ -16,7 +15,7 @@ public class SwaggerConfig {
 
     @Bean
     OpenAPI customOpenAPI() {
-        return new OpenAPI().components(new Components()).info(new Info().title(applicationName));
+        return new OpenAPI().info(new Info().title(applicationName));
     }
 
     @Bean

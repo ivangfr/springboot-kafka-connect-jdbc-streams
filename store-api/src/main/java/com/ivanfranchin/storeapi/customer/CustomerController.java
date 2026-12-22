@@ -1,6 +1,5 @@
 package com.ivanfranchin.storeapi.customer;
 
-import com.ivanfranchin.storeapi.customer.model.Customer;
 import com.ivanfranchin.storeapi.customer.dto.AddCustomerRequest;
 import com.ivanfranchin.storeapi.customer.dto.CustomerResponse;
 import com.ivanfranchin.storeapi.customer.dto.UpdateCustomerRequest;
@@ -36,30 +35,23 @@ public class CustomerController {
 
     @GetMapping("/{id}")
     public CustomerResponse getCustomer(@PathVariable Long id) {
-        Customer customer = customerService.validateAndGetCustomerById(id);
-        return CustomerResponse.from(customer);
+        return CustomerResponse.from(customerService.validateAndGetCustomerById(id));
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
     public CustomerResponse addCustomer(@Valid @RequestBody AddCustomerRequest addCustomerRequest) {
-        Customer customer = Customer.from(addCustomerRequest);
-        customer = customerService.saveCustomer(customer);
-        return CustomerResponse.from(customer);
+        return CustomerResponse.from(customerService.addCustomer(addCustomerRequest));
     }
 
     @PatchMapping("/{id}")
     public CustomerResponse updateCustomer(@PathVariable Long id, @Valid @RequestBody UpdateCustomerRequest updateCustomerRequest) {
-        Customer customer = customerService.validateAndGetCustomerById(id);
-        Customer.updateFrom(updateCustomerRequest, customer);
-        customer = customerService.saveCustomer(customer);
-        return CustomerResponse.from(customer);
+        return CustomerResponse.from(customerService.updateCustomer(id, updateCustomerRequest));
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
-    public CustomerResponse deleteCustomer(@PathVariable Long id) {
-        Customer customer = customerService.validateAndGetCustomerById(id);
-        customerService.deleteCustomer(customer);
-        return CustomerResponse.from(customer);
+    public void deleteCustomer(@PathVariable Long id) {
+        customerService.deleteCustomer(id);
     }
 }

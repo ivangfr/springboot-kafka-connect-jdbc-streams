@@ -3,8 +3,13 @@ spring:
     name: store-api
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/storedb?characterEncoding=UTF-8&serverTimezone=UTC
-    username: root
-    password: secret
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:secret}
+  jpa:
+    # Close the persistence context when the service transaction ends.
+    # Lazy associations needed by responses must be fetched explicitly
+    # (see ResearcherRepository's @EntityGraph).
+    open-in-view: false
 
 logging.level:
   org.hibernate:
