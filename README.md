@@ -360,7 +360,7 @@ Steps to create the connectors:
     ```
 - To stop and remove compose containers, network and volumes, go to a terminal and, inside the `springboot-kafka-connect-jdbc-streams` root folder, run the following command:
   ```bash
-  docker compose -f compose.yaml down -v
+  docker compose down -v
   ```
 
 ## Cleanup
