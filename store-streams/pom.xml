@@ -193,7 +193,7 @@
                                 <import>${project.basedir}/src/main/resources/avro/product-detail-message.avsc</import>
                             </imports>
                             <sourceDirectory>${project.basedir}/src/main/resources/avro</sourceDirectory>
-                            <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
+                            <outputDirectory>${project.build.directory}/generated-sources/avro</outputDirectory>
                         </configuration>
                     </execution>
                 </executions>

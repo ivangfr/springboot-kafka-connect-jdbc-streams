@@ -49,9 +49,6 @@
                         <removeUnusedImports/>
                         <forbidWildcardImports/>
                         <formatAnnotations/>
-                        <excludes>
-                            <exclude>src/main/java/com/ivanfranchin/commons/storeapp/avro/**/*.java</exclude>
-                        </excludes>
                     </java>
                 </configuration>
                 <executions>
