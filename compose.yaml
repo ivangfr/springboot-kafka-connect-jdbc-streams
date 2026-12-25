@@ -13,6 +13,9 @@ services:
       - './docker/mysql/init:/docker-entrypoint-initdb.d'
     healthcheck:
       test: 'mysqladmin ping -u root -p$${MYSQL_ROOT_PASSWORD}'
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
   elasticsearch:
     image: 'docker.elastic.co/elasticsearch/elasticsearch:9.5.7'
@@ -27,6 +30,10 @@ services:
       - 'ES_JAVA_OPTS=-Xms512m -Xmx512m'
     healthcheck:
       test: 'curl -f http://localhost:9200 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   zookeeper:
     image: 'confluentinc/cp-zookeeper:7.9.5'
@@ -38,13 +45,18 @@ services:
       - 'ZOOKEEPER_CLIENT_PORT=2181'
     healthcheck:
       test: 'echo stat | nc localhost $$ZOOKEEPER_CLIENT_PORT'
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   kafka:
     image: 'confluentinc/cp-kafka:7.9.5'
     container_name: 'kafka'
     restart: 'unless-stopped'
     depends_on:
-      - 'zookeeper'
+      zookeeper:
+        condition: service_healthy
     ports:
       - '9092:9092'
       - '29092:29092'
@@ -55,13 +67,18 @@ services:
       - 'KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1'
     healthcheck:
       test: [ "CMD", "nc", "-z", "localhost", "9092" ]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   schema-registry:
     image: 'confluentinc/cp-schema-registry:7.9.5'
     container_name: 'schema-registry'
     restart: 'unless-stopped'
     depends_on:
-      - 'kafka'
+      kafka:
+        condition: service_healthy
     ports:
       - '8081:8081'
     environment:
@@ -70,13 +87,18 @@ services:
       - 'SCHEMA_REGISTRY_LISTENERS=http://0.0.0.0:8081'
     healthcheck:
       test: 'curl -f http://localhost:8081 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   schema-registry-ui:
     image: 'landoop/schema-registry-ui:0.9.5'
     container_name: 'kafka-schema-registry-ui'
     restart: 'unless-stopped'
     depends_on:
-      - 'schema-registry'
+      schema-registry:
+        condition: service_healthy
     ports:
       - '8001:8000'
     environment:
@@ -84,14 +106,19 @@ services:
       - 'PROXY=true'
     healthcheck:
       test: 'wget --quiet --tries=1 --spider http://localhost:8000 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
   kafka-rest-proxy:
     image: 'confluentinc/cp-kafka-rest:7.9.5'
     container_name: 'kafka-rest-proxy'
     restart: 'unless-stopped'
     depends_on:
-      - 'zookeeper'
-      - 'kafka'
+      zookeeper:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
     ports:
       - '8082:8082'
     environment:
@@ -103,13 +130,17 @@ services:
       - 'KAFKA_REST_CONSUMER_REQUEST_TIMEOUT_MS=30000'
     healthcheck:
       test: 'curl -f http://localhost:8082 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
   kafka-topics-ui:
     image: 'landoop/kafka-topics-ui:0.9.4'
     container_name: 'kafka-topics-ui'
     restart: 'unless-stopped'
     depends_on:
-      - 'kafka-rest-proxy'
+      kafka-rest-proxy:
+        condition: service_healthy
     ports:
       - '8085:8000'
     environment:
@@ -117,13 +148,18 @@ services:
       - 'PROXY=true'
     healthcheck:
       test: 'wget --quiet --tries=1 --spider http://localhost:8000 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
   kafka-connect:
     build: 'docker/kafka-connect'
+    image: 'springboot-kafka-connect-jdbc-streams-kafka-connect:latest'
     container_name: 'kafka-connect'
     restart: 'unless-stopped'
     depends_on:
-      - 'schema-registry'
+      schema-registry:
+        condition: service_healthy
     ports:
       - '8083:8083'
     environment:
@@ -150,13 +186,18 @@ services:
       - 'CONNECT_PLUGIN_PATH=/usr/share/java'
     healthcheck:
       test: 'curl -f http://localhost:$$CONNECT_REST_PORT || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   kafka-connect-ui:
     image: 'landoop/kafka-connect-ui:0.9.7'
     container_name: 'kafka-connect-ui'
     restart: 'unless-stopped'
     depends_on:
-      - 'kafka-connect'
+      kafka-connect:
+        condition: service_healthy
     ports:
       - '8086:8000'
     environment:
@@ -164,13 +205,17 @@ services:
       - 'PROXY=true'
     healthcheck:
       test: 'wget --quiet --tries=1 --spider http://localhost:8000 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
   kafka-manager:
     image: 'hlebalbau/kafka-manager:3.0.0.5'
     container_name: 'kafka-manager'
     restart: 'unless-stopped'
     depends_on:
-      - 'zookeeper'
+      zookeeper:
+        condition: service_healthy
     ports:
       - '9000:9000'
     environment:
@@ -179,3 +224,6 @@ services:
     command: '-Dpidfile.path=/dev/null'
     healthcheck:
       test: 'curl -f http://localhost:9000 || exit 1'
+      interval: 3s
+      timeout: 3s
+      retries: 5

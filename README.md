@@ -45,7 +45,7 @@ In order to run this project, you can use [`JSON`](https://www.json.org) or [`Av
   ```bash
   docker compose up -d
   ```
-  > **Note**: During the first run, an image for `kafka-connect` will be built with the name `springboot-kafka-connect-jdbc-streams_kafka-connect`. Use the command below to rebuild it.
+  > **Note**: During the first run, an image for `kafka-connect` will be built with the name `springboot-kafka-connect-jdbc-streams-kafka-connect:latest`. Use the command below to rebuild it.
   > ```bash
   > docker compose build
   > ```
